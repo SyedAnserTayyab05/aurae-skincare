@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<hhtml lang="en" class="scroll-smooth">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>AURAÈ | Luxury Skincare</title>
+
+        <!-- Tailwind CSS via CDN -->
+        <script src="https://cdn.tailwindcss.com"></script>
+
+        <!-- Configure Tailwind with custom colors -->
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            'cream': '#FAF7F2',
+                            'charcoal': '#1C1917',
+                            'sage': '#8B9D83',
+                            'gold': '#C5A880',
+                        },
+                        fontFamily: {
+                            'display': ['Playfair Display', 'serif'],
+                            'body': ['Inter', 'sans-serif'],
+                        }
+                    }
+                }
+            }
+        </script>
+
+        <!-- Google Fonts -->
+        <link
+            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;600&family=Inter:wght@300;400;500&display=swap"
+            rel="stylesheet">
+
+        <!-- Custom Styles -->
+        <style>
+            body {
+                font-family: 'Inter', sans-serif;
+            }
+
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                font-family: 'Playfair Display', serif;
+            }
+
+            .smooth-scroll {
+                scroll-behavior: smooth;
+            }
+
+            /* Slide-out Shopping Bag Drawer */
+            .drawer-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(28, 25, 23, 0.6);
+                backdrop-filter: blur(4px);
+                z-index: 99;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.4s ease;
+            }
+
+            .drawer-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .drawer-content {
+                position: fixed;
+                top: 0;
+                right: -520px;
+                width: 520px;
+                height: 100vh;
+                background: #FAF7F2;
+                z-index: 100;
+                transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .drawer-content.active {
+                transform: translateX(520px);
+            }
+
+            /* Smooth Scrolling */
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body,
+            html {
+                scroll-behavior: smooth !important;
+            }
+
+            /* Scroll Reveal Animations */
+            .reveal-on-scroll {
+                opacity: 0;
+                transform: translateY(30px);
+                transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+
+            .reveal-on-scroll.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            /* Hero Floating Animation */
+            .floating {
+                animation: float 6s ease-in-out infinite;
+            }
+
+            @keyframes float {
+
+                0%,
+                100% {
+                    transform: translateY(0px);
+                }
+
+                50% {
+                    transform: translateY(-20px);
+                }
+            }
+
+            /* Image Zoom on Hover */
+            .image-zoom-effect img {
+                transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .image-zoom-effect:hover img {
+                transform: scale(1.05);
+            }
+
+            /* Slide-out Shopping Bag Drawer */
+            .drawer-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(28, 25, 23, 0.6);
+                backdrop-filter: blur(4px);
+                z-index: 99;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.4s ease;
+            }
+
+            .drawer-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .drawer-content {
+                position: fixed;
+                top: 0;
+                right: -520px;
+                width: 520px;
+                height: 100vh;
+                background: #FAF7F2;
+                z-index: 100;
+                transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .drawer-content.active {
+                transform: translateX(520px);
+            }
+
+            /* Quantity increment button */
+            .quantity-inc {
+                width: 32px;
+                height: 32px;
+                border: 1px solid #E8E4D8;
+                background: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+            .quantity-inc:hover {
+                border-color: #C5A880;
+                background: #FAF7F2;
+            }
+
+            /* Quantity decrement button */
+            .quantity-dec {
+                width: 32px;
+                height: 32px;
+                border: 1px solid #E8E4D8;
+                background: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+            .quantity-dec:hover {
+                border-color: #C5A880;
+                background: #FAF7F2;
+            }
+
+            /* Empty cart message */
+            .cart-empty-message {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+                color: #8B9D83;
+                font-size: 1.1rem;
+            }
+
+            /* Product Card Animations */
+            .product-card.animate-up {
+                animation: slideUp 0.8s ease-out forwards;
+            }
+
+            @keyframes slideUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(40px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .product-card:nth-child(1) {
+                animation-delay: 0.2s;
+            }
+
+            .product-card:nth-child(2) {
+                animation-delay: 0.4s;
+            }
+
+            .product-card:nth-child(3) {
+                animation-delay: 0.6s;
+            }
+        </style>
+    </head>
+
+    <body class="bg-cream text-charcoal antialiased smooth-scroll">
+
+        <!-- Sticky Navbar -->
+        <nav class="fixed w-full top-0 z-50 bg-cream/95 backdrop-blur-sm border-b border-sage/20">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                <!-- Brand Name -->
+                <a href="#" class="text-2xl font-display font-semibold tracking-wider text-charcoal">AURAÈ</a>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#collection"
+                        class="text-sm uppercase tracking-widest hover:text-sage transition-colors">Collection</a>
+                    <a href="#ritual"
+                        class="text-sm uppercase tracking-widest hover:text-sage transition-colors">Ritual</a>
+                    <a href="#reviews"
+                        class="text-sm uppercase tracking-widest hover:text-sage transition-colors">Reviews</a>
+                    <a href="#contact"
+                        class="text-sm uppercase tracking-widest hover:text-sage transition-colors">Contact</a>
+                </div>
+
+                <!-- Shopping Bag -->
+                <button onclick="openDrawer()" class="relative group">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-6 h-6 hover:text-sage transition-colors">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15.75 10.5V5.75A2.25 2.25 0 0 0 13.5 3.5h-3a2.25 2.25 0 0 0-2.25 2.25v4.75m6 0 1.5 1.5m-1.5-1.5L18 15.75h-3m-6-3h3" />
+                    </svg>
+                    <span
+                        class="absolute -top-2 -right-2 bg-gold text-cream w-5 h-5 rounded-full text-xs flex items-center justify-center font-medium">0</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="min-h-screen flex items-center justify-center pt-20 px-6">
+            <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+
+                <!-- Hero Content -->
+                <div class="space-y-8">
+                    <h1 class="text-5xl md:text-7xl font-display font-semibold leading-tight">
+                        Pure. Luxurious.<br>
+                        <span class="text-gold italic">Eternal.</span>
+                    </h1>
+
+                    <p class="text-lg md:text-xl text-gray-600 max-w-md leading-relaxed">
+                        Discover our collection of handcrafted skincare infused with rare botanicals, designed to
+                        illuminate and nourish your skin's natural radiance.
+                    </p>
+
+                    <a href="#collection" class="inline-block">
+                        <button
+                            class="group relative px-8 py-4 bg-charcoal text-cream font-body uppercase tracking-widest text-sm hover:text-gold transition-colors">
+                            <span class="relative z-10">Shop the Collection</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                stroke="currentColor"
+                                class="absolute right-8 top-1/2 -translate-y-1/2 w-5 h-5 text-sage opacity-0 group-hover:opacity-100 transition-opacity">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </button>
+                    </a>
+                </div>
+
+                <!-- Hero Image -->
+                <div class="floating relative">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-sage/10 to-gold/10 rounded-full blur-3xl"></div>
+                    <img src="https://media.istockphoto.com/id/178125559/photo/luxurious-cosmetic-container.jpg?s=612x612&w=0&k=20&c=v7F0dsNLcNgOhbL3it4Qdl3q0PgfwZ0npASp10ySYKc="
+                        alt="Luxury skincare product in elegant packaging"
+                        class="relative rounded-2xl shadow-2xl image-zoom-effect w-full object-cover hover:shadow-gold/20 transition-shadow duration-500">
+                </div>
+            </div>
+        </section>
+
+        <!-- Signature Collection Section -->
+        <section id="collection" class="py-20 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-5xl font-display font-semibold mb-4">Signature Collection</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                        Handcrafted with rare botanicals and scientific precision, each piece designed to elevate your
+                        skincare ritual.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Product 1 -->
+                    <div class="group cursor-pointer">
+                        <div
+                            class="relative overflow-hidden rounded-xl mb-6 bg-white shadow-sm hover:shadow-gold/20 transition-shadow duration-500">
+                            <img src="https://plus.unsplash.com/premium_photo-1678449464118-75786d816fac?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+                                alt="Rose Night Oil"
+                                class="w-full h-80 object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h3 class="text-xl font-display font-semibold mb-2">Rose Night Oil</h3>
+                        <p class="text-gray-600 text-sm mb-4 leading-relaxed">
+                            A luxurious blend of French rose, Moroccan argan, and jojoba oil to restore radiance
+                            overnight.
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-lg font-body">$89</span>
+                            <button onclick="addToCart('Rose Night Oil', 89)"
+                                class="px-6 py-3 bg-charcoal text-cream uppercase tracking-widest text-xs hover:bg-gold hover:text-white transition-colors">
+                                Add to Bag
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product 2 -->
+                    <div class="group cursor-pointer">
+                        <div
+                            class="relative overflow-hidden rounded-xl mb-6 bg-white shadow-sm hover:shadow-gold/20 transition-shadow duration-500">
+                            <img src="https://images.unsplash.com/photo-1747303969063-3b90bcb3942e?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+                                alt="Jasmine Brightening Serum"
+                                class="w-full h-80 object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h3 class="text-xl font-display font-semibold mb-2">Jasmine Brightening Serum</h3>
+                        <p class="text-gray-600 text-sm mb-4 leading-relaxed">
+                            Infused with white jasmine and vitamin C to reveal a luminous, even complexion.
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-lg font-body">$75</span>
+                            <button onclick="addToCart('Jasmine Brightening Serum', 75)"
+                                class="px-6 py-3 bg-charcoal text-cream uppercase tracking-widest text-xs hover:bg-gold hover:text-white transition-colors">
+                                Add to Bag
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product 3 -->
+                    <div class="group cursor-pointer">
+                        <div
+                            class="relative overflow-hidden rounded-xl mb-6 bg-white shadow-sm hover:shadow-gold/20 transition-shadow duration-500">
+                            <img src="https://images.unsplash.com/photo-1629732047847-50219e9c5aef?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+                                alt="Sage Hydrating Cream"
+                                class="w-full h-80 object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h3 class="text-xl font-display font-semibold mb-2">Sage Hydrating Cream</h3>
+                        <p class="text-gray-600 text-sm mb-4 leading-relaxed">
+                            Deeply nourishing with organic sage and hyaluronic acid for lasting moisture.
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-lg font-body">$68</span>
+                            <button onclick="addToCart('Sage Hydrating Cream', 68)"
+                                class="px-6 py-3 bg-charcoal text-cream uppercase tracking-widest text-xs hover:bg-gold hover:text-white transition-colors">
+                                Add to Bag
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Ritual Section -->
+        <section id="ritual" class="py-20 px-6">
+            <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+                <div class="relative">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-sage/20 to-gold/20 rounded-full blur-3xl"></div>
+                    <img src="https://images.unsplash.com/photo-1575330933415-cea1e7ce53eb?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+                        alt="Skincare ritual with candles and products" class="relative rounded-2xl shadow-xl w-full">
+                </div>
+                <div class="space-y-6">
+                    <h2 class="text-4xl md:text-5xl font-display font-semibold">The Ritual</h2>
+                    <p class="text-lg text-gray-700 leading-relaxed">
+                        True skincare transcends the application—it becomes a moment of reflection and self-care. Our
+                        philosophy is rooted in mindfulness, intention, and the belief that every touch on your skin
+                        should feel as profound as its effects.
+                    </p>
+                    <p class="text-lg text-gray-700 leading-relaxed">
+                        Begin your morning with our brightening serum to awaken your complexion, or indulge in our night
+                        oil for restorative repair. Let each layer become part of your personal sanctuary—a dialogue
+                        between skin and spirit.
+                    </p>
+                    <button class="inline-block mt-4 text-gold hover:underline">
+                        Read our full philosophy →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer Section -->
+        <footer id="contact" class="bg-charcoal text-cream py-16 px-6">
+            <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-12">
+                <!-- Brand -->
+                <div>
+                    <a href="#"
+                        class="text-3xl font-display font-semibold tracking-wider block mb-6 text-gold">AURAÈ</a>
+                    <p class="text-gray-400 text-sm leading-relaxed max-w-xs">
+                        Luxury skincare crafted with rare botanicals and scientific precision. Experience the art of
+                        self-care.
+                    </p>
+                </div>
+
+                <!-- Newsletter -->
+                <div class="space-y-6">
+                    <h3 class="text-xl font-display font-semibold text-gold">Join Our Sanctuary</h3>
+                    <p class="text-gray-400 text-sm">
+                        Subscribe for exclusive products, rare botanical discoveries, and wellness rituals.
+                    </p>
+                    <form class="relative">
+                        <input type="email" placeholder="Your email address"
+                            class="w-full px-6 py-4 bg-white/10 border border-white/20 text-cream placeholder-gray-500 focus:outline-none focus:border-gold transition-colors rounded">
+                        <button type="submit"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 px-6 py-3 bg-gold text-charcoal font-body uppercase tracking-widest text-xs hover:bg-white hover:text-charcoal transition-colors rounded">
+                            Subscribe
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Links -->
+                <div class="space-y-4">
+                    <h3 class="text-xl font-display font-semibold text-gold">Explore</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#collection" class="text-gray-400 hover:text-gold transition-colors">Collection</a>
+                        </li>
+                        <li><a href="#ritual" class="text-gray-400 hover:text-gold transition-colors">Ritual</a></li>
+                        <li><a href="#reviews" class="text-gray-400 hover:text-gold transition-colors">Reviews</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-gold transition-colors">Contact</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold transition-colors">Shop</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto pt-12 mt-12 border-t border-white/10 text-center text-gray-500 text-sm">
+                <p>&copy; 2026 AURAÈ Skincare. All rights reserved.</p>
+            </div>
+        </footer>
+
+        <!-- Toast Notification Container -->
+        <div id="toast-container" class="fixed top-24 right-6 z-[100]"></div>
+
+        <!-- Shopping Bag Drawer -->
+        <div class="drawer-overlay" id="drawer-overlay"></div>
+        <div class="drawer-content" id="drawer-content">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-sage/20 bg-white/50">
+                <h2 class="text-xl font-display font-semibold text-charcoal">Your Bag</h2>
+                <button onclick="closeDrawer()" class="p-2 hover:text-sage transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto">
+                <div id="cart-items-container" class="space-y-4"></div>
+                <div id="cart-empty-message" class="text-center py-8 text-gray-500">
+                    Your bag is empty. Start shopping!
+                </div>
+            </div>
+            <div class="absolute bottom-6 left-6 right-6 border-t border-sage/20 bg-white/80 p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-lg font-body text-gray-600">Subtotal</span>
+                    <span id="cart-total" class="text-xl font-display font-semibold text-charcoal">$0.00</span>
+                </div>
+                <button onclick="checkout()"
+                    class="w-full py-4 bg-charcoal text-cream font-body uppercase tracking-widest text-xs hover:bg-gold hover:text-white transition-colors">
+                    Checkout
+                </button>
+            </div>
+        </div>
+
+        <!-- Cart Counter Update Script -->
+        <script>
+            // State
+            let cartCount = 0;
+            const navbarBtn = document.querySelector('nav button');
+            const toastContainer = document.getElementById('toast-container');
+            const drawerOverlay = document.getElementById('drawer-overlay');
+            const drawerContent = document.getElementById('drawer-content');
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const cartEmptyMessage = document.getElementById('cart-empty-message');
+            const cartTotal = document.getElementById('cart-total');
+
+            let cartItems = [];
+
+            // Open the drawer
+            function openDrawer() {
+                if (drawerOverlay && drawerContent) {
+                    drawerOverlay.classList.add('active');
+                    drawerContent.classList.add('active');
+                    drawerContent.style.display = 'flex';
+                    drawerContent.style.visibility = 'visible';
+                    drawerContent.style.opacity = '1';
+                    drawerContent.style.position = 'fixed';
+                    drawerContent.style.top = '0';
+                    drawerContent.style.right = '0';
+                    drawerContent.style.height = '100vh';
+                    drawerContent.style.transform = 'translateX(0)';
+                    drawerContent.style.zIndex = '99999';
+                    updateCartUI();
+                    drawCartItems();
+                }
+            }
+
+            function closeDrawer() {
+                if (drawerOverlay && drawerContent) {
+                    drawerOverlay.classList.remove('active');
+                    drawerContent.classList.remove('active');
+                    drawerContent.style.transform = 'translateX(100%)';
+                    drawerContent.style.opacity = '0';
+                    drawerContent.style.visibility = 'hidden';
+                }
+            }
+
+            // Function to add item to cart
+            function addToCart(productName, price) {
+                cartCount++;
+                cartItems.push({name: productName, price: price});
+
+                // Update cart counter badge in navbar
+                if (navbarBtn) {
+                    const badge = navbarBtn.querySelector('.bg-gold');
+                    if (badge) {
+                        badge.textContent = cartCount;
+                    }
+                }
+
+                // Open drawer to show the item
+               // openDrawer();
+
+                // Show toast notification
+                showToast(`${productName} added to your bag - $${price}`, 'success');
+            }
+
+            // Update cart UI
+            function updateCartUI() {
+                cartTotal.textContent = formatCurrency(cartItems.reduce((sum, item) => sum + item.price, 0));
+            }
+
+            // Format currency
+            function formatCurrency(amount) {
+                return '$' + amount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            }
+
+            // Draw cart items in drawer
+            function drawCartItems() {
+                cartItemsContainer.innerHTML = '';
+
+                if (cartItems.length === 0) {
+                    cartEmptyMessage.style.display = 'block';
+                } else {
+                    cartEmptyMessage.style.display = 'none';
+
+                    cartItems.forEach((item, index) => {
+                        const itemEl = document.createElement('div');
+                        itemEl.className = 'flex justify-between items-center p-4 bg-white rounded-lg border border-sage/20 hover:border-gold/50 transition-colors';
+                        itemEl.innerHTML = `
+                        <div>
+                            <h3 class="font-display font-semibold text-charcoal">${item.name}</h3>
+                            <p class="text-sm text-gray-600 mt-1">${formatCurrency(item.price)}</p>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="p-2 hover:text-red-500 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    `;
+                        cartItemsContainer.appendChild(itemEl);
+                    });
+                }
+            }
+
+            // Remove item from cart
+            function removeFromCart(index) {
+                const price = cartItems[index].price;
+                cartCount--;
+
+                if (navbarBtn) {
+                    const badge = navbarBtn.querySelector('.bg-gold');
+                    if (badge) {
+                        badge.textContent = Math.max(0, cartCount);
+                    }
+                }
+
+                cartItems.splice(index, 1);
+                updateCartUI();
+                drawCartItems();
+
+                showToast('Item removed from bag', 'success');
+            }
+
+            // Checkout function
+            function checkout() {
+                if (cartItems.length === 0) {
+                    showToast('Your bag is empty!', 'error');
+                    return;
+                }
+                showToast('Proceeding to checkout...', 'success');
+                closeDrawer();
+                // Here you would integrate with your payment processing
+            }
+
+            // Toast notification function
+            function showToast(message, type = 'success') {
+                const toast = document.createElement('div');
+
+                toast.className = `fixed top-20 right-6 z-[100] max-w-md p-4 shadow-lg rounded transition-all transform duration-300 translate-y-full ${type === 'success' ? 'bg-charcoal text-gold border-b border-sage/50' : 'bg-white text-charcoal'}`;
+
+                toast.innerHTML = `
+                <div class="flex items-start gap-4">
+                    <div class="w-8 h-8 flex-shrink-0 bg-gold rounded-full flex items-center justify-center">
+                        ${type === 'success' ? '✓' : '⚠'}
+                    </div>
+                    <p class="font-body text-sm">${message}</p>
+                </div>
+            `;
+
+                toastContainer.appendChild(toast);
+
+                // Animate in
+                setTimeout(() => {
+                    toast.classList.remove('translate-y-full');
+                }, 10);
+
+                // Remove after 4 seconds
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'transform', 'translate-y-full');
+                    setTimeout(() => {
+                        if (toast.parentNode) {
+                            toast.parentNode.removeChild(toast);
+                        }
+                    }, 300);
+                }, 4000);
+            }
+
+            // Close drawer when clicking outside
+            drawerOverlay.addEventListener('click', closeDrawer);
+
+            // Initialize cart counter and update scroll behavior
+            updateCartUI();
+            drawCartItems();
+
+            // Add smooth scrolling to html element
+            document.documentElement.style.scrollBehavior = 'smooth';
+        </script>
+
+    </body>
+
+    </html>
