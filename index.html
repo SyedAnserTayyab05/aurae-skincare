@@ -514,7 +514,11 @@
             const cartEmptyMessage = document.getElementById('cart-empty-message');
             const cartTotal = document.getElementById('cart-total');
 
-            let cartItems = [];
+            let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+
+            function saveCart() {
+                localStorage.setItem('cartItems', JSON.stringify(cartItems));
+            }
 
             // Open the drawer
             function openDrawer() {
@@ -547,90 +551,169 @@
 
             // Function to add item to cart
             function addToCart(productName, price) {
-                cartCount++;
-                cartItems.push({name: productName, price: price});
 
-                // Update cart counter badge in navbar
-                if (navbarBtn) {
-                    const badge = navbarBtn.querySelector('.bg-gold');
-                    if (badge) {
-                        badge.textContent = cartCount;
-                    }
+                // Check if product already exists
+                const existingItem = cartItems.find(item => item.name === productName);
+
+                if (existingItem) {
+                    existingItem.quantity++;
+                } else {
+                    cartItems.push({
+                        name: productName,
+                        price: price,
+                        quantity: 1
+                    });
                 }
 
-                // Open drawer to show the item
-               // openDrawer();
+                // Update cart counter
+                cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
 
-                // Show toast notification
-                showToast(`${productName} added to your bag - $${price}`, 'success');
+                if (navbarBtn) {
+                    const badge = navbarBtn.querySelector('.bg-gold');
+                    if (badge) badge.textContent = cartCount;
+                }
+                saveCart();
+                updateCartUI();
+                drawCartItems();
+
+                showToast(`${productName} added to your bag`, 'success');
             }
 
             // Update cart UI
             function updateCartUI() {
-                cartTotal.textContent = formatCurrency(cartItems.reduce((sum, item) => sum + item.price, 0));
-            }
+                const total = cartItems.reduce(
+                    (sum, item) => sum + (item.price * item.quantity), 0
+                );
 
-            // Format currency
-            function formatCurrency(amount) {
-                return '$' + amount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                cartTotal.textContent = formatCurrency(total);
             }
-
             // Draw cart items in drawer
+
             function drawCartItems() {
-                cartItemsContainer.innerHTML = '';
+                const container = document.getElementById('cart-items-container');
 
-                if (cartItems.length === 0) {
-                    cartEmptyMessage.style.display = 'block';
-                } else {
-                    cartEmptyMessage.style.display = 'none';
+                container.innerHTML = '';
+                const emptyMessage = document.getElementById('cart-empty-message');
 
-                    cartItems.forEach((item, index) => {
-                        const itemEl = document.createElement('div');
-                        itemEl.className = 'flex justify-between items-center p-4 bg-white rounded-lg border border-sage/20 hover:border-gold/50 transition-colors';
-                        itemEl.innerHTML = `
-                        <div>
-                            <h3 class="font-display font-semibold text-charcoal">${item.name}</h3>
-                            <p class="text-sm text-gray-600 mt-1">${formatCurrency(item.price)}</p>
-                        </div>
-                        <button onclick="removeFromCart(${index})" class="p-2 hover:text-red-500 transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    `;
-                        cartItemsContainer.appendChild(itemEl);
-                    });
+                if (emptyMessage) {
+                    emptyMessage.style.display = cartItems.length === 0 ? 'block' : 'none';
                 }
+
+                cartItems.forEach((item, index) => {
+                    container.innerHTML += `
+            <div class="flex justify-between items-center border-b py-4">
+                <div>
+                    <h4 class="font-medium">${item.name}</h4>
+                    <p class="text-sm">$${item.price.toFixed(2)} each</p>
+
+                    <div class="flex items-center gap-3 mt-2">
+                        <button onclick="decreaseQuantity(${index})"
+                            class="border px-3 py-1">−</button>
+
+                        <span>${item.quantity}</span>
+
+                        <button onclick="increaseQuantity(${index})"
+                            class="border px-3 py-1">+</button>
+                    </div>
+                </div>
+
+                <div class="text-right">
+                    <p class="font-semibold">
+                        $${(item.price * item.quantity).toFixed(2)}
+                    </p>
+
+                    <button onclick="removeFromCart(${index})"
+                        class="text-red-500 text-sm mt-2">
+                        Remove
+                    </button>
+                </div>
+            </div>
+        `;
+                });
             }
+
+
+            function decreaseQuantity(index) {
+                const item = cartItems[index];
+                if (!item) return;
+
+                if (item.quantity && item.quantity > 1) {
+                    // Add decrease button class for visual feedback when quantity becomes 1
+                    item.classList.add('quantity-dec');
+                    item.classList.remove('opacity-50', 'cursor-not-allowed');
+
+                    item.quantity -= 1;
+                } else {
+                    cartItems.splice(index, 1);
+                }
+                saveCart();
+
+                updateCartUI();
+                drawCartItems();
+            }
+
+
+            function increaseQuantity(index) {
+                cartItems[index].quantity += 1;
+                saveCart();
+
+                let cartCount = cartItems.reduce(
+                    (sum, item) => sum + item.quantity, 0
+                );
+
+                document.querySelector('.bg-gold').textContent = cartCount;
+
+                updateCartUI();
+                drawCartItems();
+            }
+
 
             // Remove item from cart
             function removeFromCart(index) {
-                const price = cartItems[index].price;
-                cartCount--;
-
-                if (navbarBtn) {
-                    const badge = navbarBtn.querySelector('.bg-gold');
-                    if (badge) {
-                        badge.textContent = Math.max(0, cartCount);
-                    }
+                if (cartItems[index].quantity > 1) {
+                    cartItems[index].quantity -= 1;
+                } else {
+                    cartItems.splice(index, 1);
                 }
 
-                cartItems.splice(index, 1);
+                let cartCount = cartItems.reduce(
+                    (sum, item) => sum + item.quantity, 0
+                );
+
+                document.querySelector('.bg-gold').textContent = cartCount;
+
+                saveCart();
                 updateCartUI();
                 drawCartItems();
 
-                showToast('Item removed from bag', 'success');
+                showToast("One item removed from cart");
             }
 
+            function formatCurrency(amount) {
+                return '$' + amount.toFixed(2);
+            }
             // Checkout function
             function checkout() {
                 if (cartItems.length === 0) {
                     showToast('Your bag is empty!', 'error');
                     return;
                 }
-                showToast('Proceeding to checkout...', 'success');
+
                 closeDrawer();
-                // Here you would integrate with your payment processing
+
+                const modal = document.getElementById('checkout-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            function closeCheckout() {
+                const modal = document.getElementById('checkout-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            function closeConfirmation() {
+                const modal = document.getElementById('confirmation-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
             }
 
             // Toast notification function
@@ -670,12 +753,208 @@
             drawerOverlay.addEventListener('click', closeDrawer);
 
             // Initialize cart counter and update scroll behavior
+            cartCount = cartItems.reduce(
+                (total, item) => total + item.quantity, 0
+            );
+
+            if (navbarBtn) {
+                const badge = navbarBtn.querySelector('.bg-gold');
+                if (badge) badge.textContent = cartCount;
+            }
             updateCartUI();
             drawCartItems();
 
             // Add smooth scrolling to html element
             document.documentElement.style.scrollBehavior = 'smooth';
+
+
+            document.addEventListener('DOMContentLoaded', function () {
+
+                const checkoutForm = document.getElementById('checkout-form');
+
+                checkoutForm.addEventListener('submit', function (event) {
+                    event.preventDefault();
+
+                    if (cartItems.length === 0) {
+                        showToast('Your bag is empty!', 'error');
+                        closeCheckout();
+                        return;
+                    }
+
+                    const customerName = document.getElementById('customer-name').value;
+                    const customerPhone = document.getElementById('customer-phone').value;
+                    const customerEmail = document.getElementById('customer-email').value;
+                    const customerAddress = document.getElementById('customer-address').value;
+
+                    const orderTotal = cartItems.reduce(
+                        (total, item) => total + (item.price * item.quantity), 0
+                    );
+
+                    console.log('Order Details:', {
+                        customerName,
+                        customerPhone,
+                        customerEmail,
+                        customerAddress,
+                        paymentMethod: 'Cash on Delivery',
+                        items: cartItems,
+                        total: orderTotal
+                    });
+
+                    // Generate order number
+                    const orderNumber = 'AUR-' + Date.now();
+
+                    // Display order information
+                    document.getElementById('confirmation-order-number').textContent = orderNumber;
+
+                    document.getElementById('confirmation-customer-name').textContent = customerName;
+
+                    document.getElementById('confirmation-total').textContent = formatCurrency(orderTotal);
+
+                    // Display purchased products
+                    document.getElementById('confirmation-order-items').innerHTML =
+                        cartItems.map(item => `
+        <p class="flex justify-between text-sm py-1">
+            <span>${item.name} × ${item.quantity}</span>
+            <span>${formatCurrency(item.price * item.quantity)}</span>
+        </p>
+    `).join('');
+
+                    showToast('Your order has been placed successfully!', 'success');
+
+                    cartItems = [];
+                    saveCart();
+
+                    cartCount = 0;
+                    if (navbarBtn) {
+                        const badge = navbarBtn.querySelector('.bg-gold');
+                        if (badge) badge.textContent = 0;
+                    }
+
+                    updateCartUI();
+                    drawCartItems();
+                    closeCheckout();
+                    document.getElementById('checkout-form').reset();
+
+                    // Show order confirmation
+                    const confirmationModal = document.getElementById('confirmation-modal');
+                    confirmationModal.classList.remove('hidden');
+                    confirmationModal.classList.add('flex');
+                });
+            });
         </script>
+
+        <!-- Checkout Modal -->
+        <div id="checkout-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/60 p-4">
+
+            <div class="bg-cream w-full max-w-lg max-h-[90vh] overflow-y-auto p-8 relative">
+
+                <button onclick="closeCheckout()" class="absolute top-4 right-5 text-2xl">
+                    &times;
+                </button>
+
+                <h2 class="font-heading text-3xl mb-2">
+                    Complete Your Order
+                </h2>
+
+                <p class="text-sm text-gray-500 mb-6">
+                    Please enter your delivery details.
+                </p>
+
+                <form id="checkout-form">
+
+                    <div class="space-y-4">
+
+                        <input type="text" id="customer-name" placeholder="Full Name" required
+                            class="w-full border p-3 bg-transparent">
+
+                        <input type="tel" id="customer-phone" placeholder="Phone Number" required
+                            class="w-full border p-3 bg-transparent">
+
+                        <input type="email" id="customer-email" placeholder="Email Address" required
+                            class="w-full border p-3 bg-transparent">
+
+                        <textarea id="customer-address" placeholder="Complete Delivery Address" required
+                            class="w-full border p-3 bg-transparent"></textarea>
+
+                    </div>
+
+                    <div class="mt-6">
+                        <h3 class="font-heading text-xl mb-3">
+                            Payment Method
+                        </h3>
+
+                        <label class="flex items-center gap-3 mb-3">
+                            <input type="radio" name="payment-method" value="cod" required checked>
+                            Cash on Delivery
+                        </label>
+
+
+                    </div>
+
+                    <button type="submit"
+                        class="w-full mt-8 py-4 bg-charcoal text-cream uppercase tracking-widest text-xs hover:bg-gold transition-colors">
+                        Place Order
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+        <!-- Order Confirmation Modal -->
+        <div id="confirmation-modal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/60 p-4">
+
+            <div class="bg-cream w-full max-w-lg p-8 text-center relative">
+
+                <div class="text-5xl text-gold mb-5">
+                    ✓
+                </div>
+
+                <h2 class="font-heading text-3xl mb-3">
+                    Thank You for Your Order!
+                </h2>
+
+                <p class="text-gray-500 text-sm mb-6">
+                    Your order has been placed successfully.
+                    We'll contact you soon to confirm delivery.
+                </p>
+
+                <div class="border-t border-b py-5 my-5 text-left space-y-3">
+
+                    <p>
+                        <span class="text-gray-500">Order Number:</span>
+                        <strong id="confirmation-order-number"></strong>
+                    </p>
+
+                    <p>
+                        <span class="text-gray-500">Customer:</span>
+                        <strong id="confirmation-customer-name"></strong>
+                    </p>
+
+                    <p>
+                        <span class="text-gray-500">Payment:</span>
+                        <strong>Cash on Delivery</strong>
+                    </p>
+
+                    <div>
+                        <p class="text-gray-500 mb-2">Order Summary:</p>
+                        <div id="confirmation-order-items"></div>
+                    </div>
+
+                    <p class="flex justify-between font-semibold pt-3">
+                        <span>Total:</span>
+                        <span id="confirmation-total"></span>
+                    </p>
+
+                </div>
+
+                <button onclick="closeConfirmation()"
+                    class="w-full py-4 bg-charcoal text-cream uppercase tracking-widest text-xs hover:bg-gold transition-colors">
+                    Continue Shopping
+                </button>
+
+            </div>
+        </div>
 
     </body>
 
