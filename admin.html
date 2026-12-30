@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURAÈ — Admin Dashboard</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF7F2',
+                        charcoal: '#1C1917',
+                        gold: '#C5A880',
+                        sage: '#8B9D83',
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        body: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+        .tab-panel.hidden { display: none; }
+    </style>
+</head>
+
+<body class="bg-cream text-charcoal antialiased min-h-screen flex">
+
+    <!-- Mobile Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-charcoal/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar"
+        class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-charcoal text-cream flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+        <div class="px-6 py-6 border-b border-white/10">
+            <a href="index.html" class="text-2xl font-display font-semibold tracking-wider text-gold">AURAÈ</a>
+            <p class="text-[11px] uppercase tracking-widest text-gray-400 mt-1">Admin Studio</p>
+        </div>
+
+        <nav class="flex-1 px-4 py-6 space-y-2 text-sm">
+            <button onclick="switchTab('overview', this)"
+                class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-white/10 text-gold text-left transition-colors">
+                <span>Overview</span>
+            </button>
+            <button onclick="switchTab('orders', this)"
+                class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-white/5 hover:text-cream text-left transition-colors">
+                <span>Orders</span>
+            </button>
+            <button onclick="switchTab('products', this)"
+                class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-white/5 hover:text-cream text-left transition-colors">
+                <span>Products</span>
+            </button>
+            <button onclick="switchTab('subscribers', this)"
+                class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-white/5 hover:text-cream text-left transition-colors">
+                <span>Subscribers</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-white/10">
+            <a href="index.html"
+                class="block w-full text-center py-2.5 px-4 rounded-lg border border-gold/40 text-gold text-xs uppercase tracking-widest hover:bg-gold hover:text-charcoal transition-colors">
+                ← View Live Site
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- Top Bar -->
+        <header class="bg-white/70 backdrop-blur-sm border-b border-sage/20 px-6 py-4 flex items-center justify-between sticky top-0 z-20">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-sage/10" aria-label="Menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    </svg>
+                </button>
+                <h1 id="page-title" class="text-2xl font-display font-semibold text-charcoal">Overview</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline text-xs text-gray-500">Demo Mode (Local Data)</span>
+                <div class="w-9 h-9 rounded-full bg-gold text-charcoal flex items-center justify-center font-semibold text-sm">
+                    A
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Panels -->
+        <main class="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+
+            <!-- Overview Tab -->
+            <section id="tab-overview" class="tab-panel space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-2xl p-6 border border-sage/20 shadow-sm">
+                        <p class="text-xs uppercase tracking-widest text-gray-500">Total Revenue</p>
+                        <p id="kpi-revenue" class="text-3xl font-display font-semibold text-charcoal mt-2">$0</p>
+                        <p class="text-xs text-sage mt-2">From recorded orders</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 border border-sage/20 shadow-sm">
+                        <p class="text-xs uppercase tracking-widest text-gray-500">Orders</p>
+                        <p id="kpi-orders" class="text-3xl font-display font-semibold text-charcoal mt-2">0</p>
+                        <p id="kpi-pending" class="text-xs text-gold mt-2">0 pending</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 border border-sage/20 shadow-sm">
+                        <p class="text-xs uppercase tracking-widest text-gray-500">Products</p>
+                        <p id="kpi-products" class="text-3xl font-display font-semibold text-charcoal mt-2">0</p>
+                        <p class="text-xs text-gray-500 mt-2">50ml & 100ml variants</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 border border-sage/20 shadow-sm">
+                        <p class="text-xs uppercase tracking-widest text-gray-500">Subscribers</p>
+                        <p id="kpi-subscribers" class="text-3xl font-display font-semibold text-charcoal mt-2">0</p>
+                        <p class="text-xs text-sage mt-2">Newsletter sanctuary</p>
+                    </div>
+                </div>
+
+                <!-- Quick Recent Orders -->
+                <div class="bg-white rounded-2xl border border-sage/20 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-sage/20 flex items-center justify-between">
+                        <h2 class="text-lg font-display font-semibold">Recent Orders</h2>
+                        <button onclick="switchTab('orders')" class="text-xs uppercase tracking-widest text-gold hover:underline">
+                            View All →
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-cream/60 text-xs uppercase tracking-widest text-gray-500">
+                                <tr>
+                                    <th class="px-6 py-3">Order</th>
+                                    <th class="px-6 py-3">Customer</th>
+                                    <th class="px-6 py-3">Item</th>
+                                    <th class="px-6 py-3">Total</th>
+                                    <th class="px-6 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overview-orders-body" class="divide-y divide-sage/10"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Orders Tab -->
+            <section id="tab-orders" class="tab-panel hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p class="text-sm text-gray-600">Click any order status badge to cycle between Pending, Shipped, and Delivered.</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-sage/20 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-cream/60 text-xs uppercase tracking-widest text-gray-500">
+                                <tr>
+                                    <th class="px-6 py-3">Order ID</th>
+                                    <th class="px-6 py-3">Customer</th>
+                                    <th class="px-6 py-3">Product</th>
+                                    <th class="px-6 py-3">Date</th>
+                                    <th class="px-6 py-3">Total</th>
+                                    <th class="px-6 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-table-body" class="divide-y divide-sage/10"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Tab -->
+            <section id="tab-products" class="tab-panel hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm text-gray-600">Manage your AURAÈ catalog and 50ml / 100ml pricing.</p>
+                    <button onclick="openAddProductModal()"
+                        class="px-5 py-2.5 bg-charcoal text-cream text-xs uppercase tracking-widest rounded-lg hover:bg-gold hover:text-charcoal transition-colors">
+                        + Add Product
+                    </button>
+                </div>
+                <div id="products-grid" class="grid md:grid-cols-3 gap-6"></div>
+            </section>
+
+            <!-- Subscribers Tab -->
+            <section id="tab-subscribers" class="tab-panel hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm text-gray-600">People who joined your Sanctuary newsletter.</p>
+                    <button onclick="exportSubscribersCSV()"
+                        class="px-4 py-2 border border-charcoal text-charcoal text-xs uppercase tracking-widest rounded-lg hover:bg-charcoal hover:text-cream transition-colors">
+                        Export CSV
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl border border-sage/20 shadow-sm overflow-hidden">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-cream/60 text-xs uppercase tracking-widest text-gray-500">
+                            <tr>
+                                <th class="px-6 py-3">Email</th>
+                                <th class="px-6 py-3">Joined</th>
+                                <th class="px-6 py-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subscribers-table-body" class="divide-y divide-sage/10"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="add-product-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm px-6">
+        <div class="bg-cream rounded-2xl max-w-md w-full p-6 md:p-8 border border-sage/20 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-2xl font-display font-semibold">Add New Product</h3>
+                <button onclick="closeAddProductModal()" class="text-gray-500 hover:text-charcoal text-2xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="handleAddProduct(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-gray-500 mb-1">Product Name</label>
+                    <input id="new-prod-name" type="text" required placeholder="e.g. Lavender Mist Toner"
+                        class="w-full px-4 py-2.5 rounded-lg border border-sage/30 bg-white focus:outline-none focus:border-gold">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-gray-500 mb-1">50ml Price ($)</label>
+                        <input id="new-prod-50" type="number" required min="1" placeholder="65"
+                            class="w-full px-4 py-2.5 rounded-lg border border-sage/30 bg-white focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-gray-500 mb-1">100ml Price ($)</label>
+                        <input id="new-prod-100" type="number" required min="1" placeholder="110"
+                            class="w-full px-4 py-2.5 rounded-lg border border-sage/30 bg-white focus:outline-none focus:border-gold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-gray-500 mb-1">Stock</label>
+                    <input id="new-prod-stock" type="number" required min="0" value="20"
+                        class="w-full px-4 py-2.5 rounded-lg border border-sage/30 bg-white focus:outline-none focus:border-gold">
+                </div>
+                <button type="submit"
+                    class="w-full py-3 bg-charcoal text-cream text-xs uppercase tracking-widest rounded-lg hover:bg-gold hover:text-charcoal transition-colors">
+                    Save Product
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- Initial Demo Data ---
+        const defaultOrders = [
+            { id: '#AUR-1042', customer: 'Ayesha Khan', product: 'Rose Night Oil (50ml)', date: 'Dec 28, 2026', total: 89, status: 'Delivered' },
+            { id: '#AUR-1043', customer: 'Sara Ahmed', product: 'Jasmine Brightening Serum (100ml)', date: 'Dec 29, 2026', total: 125, status: 'Shipped' },
+            { id: '#AUR-1044', customer: 'Zara Malik', product: 'Sage Hydrating Cream (50ml) × 2', date: 'Dec 30, 2026', total: 136, status: 'Pending' }
+        ];
+
+        const defaultProducts = [
+            { id: 1, name: 'Rose Night Oil', price50: 89, price100: 149, stock: 24 },
+            { id: 2, name: 'Jasmine Brightening Serum', price50: 75, price100: 125, stock: 18 },
+            { id: 3, name: 'Sage Hydrating Cream', price50: 68, price100: 115, stock: 31 }
+        ];
+
+        const defaultSubscribers = [
+            { email: 'amina.r@example.com', date: 'Dec 25, 2026' },
+            { email: 'hina.s@example.com', date: 'Dec 27, 2026' },
+            { email: 'nadia.k@example.com', date: 'Dec 29, 2026' }
+        ];
+
+        // Normalize orders so both index.html format and demo format display cleanly
+        function normalizeOrder(o) {
+            const productText = o.product
+                ? o.product
+                : Array.isArray(o.items)
+                    ? o.items.map(it => `${it.name} × ${it.quantity || 1}`).join(', ')
+                    : 'Skincare Order';
+            return {
+                id: o.id || o.orderNumber || '#AUR-NEW',
+                customer: o.customer || o.customerName || 'Guest Customer',
+                product: productText,
+                date: o.date || o.timestamp || new Date().toLocaleDateString(),
+                total: Number(o.total) || 0,
+                status: o.status || 'Pending'
+            };
+        }
+
+        let orders = (JSON.parse(localStorage.getItem('aurae_orders')) || defaultOrders).map(normalizeOrder);
+        let products = JSON.parse(localStorage.getItem('aurae_products')) || defaultProducts;
+        let subscribers = JSON.parse(localStorage.getItem('aurae_subscribers')) || defaultSubscribers;
+
+        function saveData() {
+            localStorage.setItem('aurae_orders', JSON.stringify(orders));
+            localStorage.setItem('aurae_products', JSON.stringify(products));
+            localStorage.setItem('aurae_subscribers', JSON.stringify(subscribers));
+        }
+
+        // --- Navigation ---
+        function switchTab(tabName, clickedBtn) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            const titles = { overview: 'Overview', orders: 'Orders', products: 'Products', subscribers: 'Subscribers' };
+            document.getElementById('page-title').textContent = titles[tabName];
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-white/10', 'text-gold');
+                btn.classList.add('text-gray-300');
+            });
+            if (clickedBtn) {
+                clickedBtn.classList.add('bg-white/10', 'text-gold');
+                clickedBtn.classList.remove('text-gray-300');
+            }
+
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.add('hidden');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function statusBadgeClass(status) {
+            if (status === 'Delivered') return 'bg-sage/20 text-charcoal';
+            if (status === 'Shipped') return 'bg-gold/25 text-charcoal';
+            return 'bg-charcoal/10 text-charcoal';
+        }
+
+        function cycleStatus(index) {
+            const flow = ['Pending', 'Shipped', 'Delivered'];
+            const next = flow[(flow.indexOf(orders[index].status) + 1) % flow.length];
+            orders[index].status = next;
+            saveData();
+            renderAll();
+        }
+
+        function renderAll() {
+            const revenue = orders.reduce((sum, o) => sum + o.total, 0);
+            const pendingCount = orders.filter(o => o.status === 'Pending').length;
+
+            document.getElementById('kpi-revenue').textContent = `$${revenue}`;
+            document.getElementById('kpi-orders').textContent = orders.length;
+            document.getElementById('kpi-pending').textContent = `${pendingCount} pending`;
+            document.getElementById('kpi-products').textContent = products.length;
+            document.getElementById('kpi-subscribers').textContent = subscribers.length;
+
+            document.getElementById('overview-orders-body').innerHTML = orders.slice(0, 5).map((o, i) => `
+                <tr class="hover:bg-cream/40">
+                    <td class="px-6 py-4 font-medium">${o.id}</td>
+                    <td class="px-6 py-4">${o.customer}</td>
+                    <td class="px-6 py-4 text-gray-600">${o.product}</td>
+                    <td class="px-6 py-4 font-medium">$${o.total}</td>
+                    <td class="px-6 py-4">
+                        <button onclick="cycleStatus(${i})" class="px-3 py-1 rounded-full text-xs font-medium ${statusBadgeClass(o.status)}">${o.status}</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('orders-table-body').innerHTML = orders.map((o, i) => `
+                <tr class="hover:bg-cream/40">
+                    <td class="px-6 py-4 font-medium">${o.id}</td>
+                    <td class="px-6 py-4">${o.customer}</td>
+                    <td class="px-6 py-4 text-gray-600">${o.product}</td>
+                    <td class="px-6 py-4 text-gray-500">${o.date}</td>
+                    <td class="px-6 py-4 font-medium">$${o.total}</td>
+                    <td class="px-6 py-4">
+                        <button onclick="cycleStatus(${i})" class="px-3 py-1 rounded-full text-xs font-medium ${statusBadgeClass(o.status)}">${o.status}</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('products-grid').innerHTML = products.map((p, i) => `
+                <div class="bg-white rounded-2xl p-6 border border-sage/20 shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 class="text-xl font-display font-semibold text-charcoal">${p.name}</h3>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-sage/15 text-charcoal whitespace-nowrap">${p.stock} in stock</span>
+                        </div>
+                        <div class="mt-4 space-y-1 text-sm text-gray-600">
+                            <p>50ml: <strong class="text-charcoal">$${p.price50}</strong></p>
+                            <p>100ml: <strong class="text-charcoal">$${p.price100}</strong></p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 pt-3 border-t border-sage/15">
+                        <button onclick="adjustStock(${i}, 1)" class="flex-1 py-2 text-xs border border-sage/30 rounded-lg hover:border-gold transition-colors">+1 Stock</button>
+                        <button onclick="deleteProduct(${i})" class="px-3 py-2 text-xs text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('subscribers-table-body').innerHTML = subscribers.map((s, i) => `
+                <tr class="hover:bg-cream/40">
+                    <td class="px-6 py-4 font-medium">${s.email}</td>
+                    <td class="px-6 py-4 text-gray-500">${s.date}</td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="removeSubscriber(${i})" class="text-xs text-red-600 hover:underline">Remove</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAddProductModal() {
+            const modal = document.getElementById('add-product-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddProductModal() {
+            const modal = document.getElementById('add-product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAddProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-prod-name').value.trim();
+            const price50 = Number(document.getElementById('new-prod-50').value);
+            const price100 = Number(document.getElementById('new-prod-100').value);
+            const stock = Number(document.getElementById('new-prod-stock').value);
+
+            products.push({ id: Date.now(), name, price50, price100, stock });
+            saveData();
+            renderAll();
+            e.target.reset();
+            closeAddProductModal();
+        }
+
+        function adjustStock(index, delta) {
+            products[index].stock = Math.max(0, products[index].stock + delta);
+            saveData();
+            renderAll();
+        }
+
+        function deleteProduct(index) {
+            if (!confirm(`Delete "${products[index].name}"?`)) return;
+            products.splice(index, 1);
+            saveData();
+            renderAll();
+        }
+
+        function removeSubscriber(index) {
+            subscribers.splice(index, 1);
+            saveData();
+            renderAll();
+        }
+
+        function exportSubscribersCSV() {
+            const rows = [['Email', 'Joined'], ...subscribers.map(s => [s.email, s.date])];
+            const csv = rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'aurae-subscribers.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        renderAll();
+    </script>
+</body>
+
+</html>
